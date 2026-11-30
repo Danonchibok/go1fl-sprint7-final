@@ -78,7 +78,7 @@ func TestCafeCount(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		var responseCafeCount int
-		bodyString := response.Body.String()
+		bodyString := strings.TrimSpace(response.Body.String())
 		if bodyString != "" {
 			responseCafeCount = len(strings.Split(bodyString, ","))
 		} else {
@@ -116,7 +116,7 @@ func TestCafeSearch(t *testing.T) {
 
 		var responseCafeCount int
 		var isAllCafeContainsSearchString bool = true
-		bodyString := response.Body.String()
+		bodyString := strings.TrimSpace(response.Body.String())
 		if bodyString != "" {
 			cafeSlice := strings.Split(bodyString, ",")
 			responseCafeCount = len(cafeSlice)
