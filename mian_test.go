@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
-	"github.com/golang-jwt/jwt/request"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/tools/go/expect"
 )
 
 func TestCafeWhenOk(t *testing.T) {
@@ -35,10 +34,10 @@ func TestCafeWhenOk(t *testing.T) {
 func TestCafeWhenNotOk(t *testing.T) {
 	handler := http.HandlerFunc(mainHandle)
 
-	requests := []struct{
-		request string
+	requests := []struct {
+		request    string
 		StatusCode int
-		message string
+		message    string
 	}{
 		{"/cafe", http.StatusBadRequest, "unknown city"},
 		{"/cafe?city=omsk", http.StatusBadRequest, "unknown city"},
@@ -46,6 +45,12 @@ func TestCafeWhenNotOk(t *testing.T) {
 	}
 
 	for _, request := range requests {
-		response := 
+		response := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", request.request, nil)
+
+		handler.ServeHTTP(response, req)
+
+		assert.Equal(t, request.StatusCode, response.Code)
+		assert.Equal(t, request.message, strings.TrimSpace(response.Body.String()))
 	}
 }
